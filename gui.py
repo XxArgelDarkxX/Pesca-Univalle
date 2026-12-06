@@ -14,8 +14,10 @@ o desde el script principal:
 """
 
 import argparse
+import ctypes
 import queue
 import random
+import sys
 import threading
 import tkinter as tk
 from tkinter import messagebox, ttk
@@ -94,6 +96,54 @@ ARISTAS_MAPA = [
 ]
 
 
+def _activar_hidpi_windows():
+    """Activa DPI awareness en Windows para que Tkinter no se vea borroso en pantallas HiDPI."""
+    if sys.platform != "win32":
+        return
+    try:
+        # Per-Monitor DPI Aware v2 (Windows 10+)
+        ctypes.windll.user32.SetProcessDpiAwarenessContext(-4)
+    except Exception:
+        try:
+            # System DPI Aware (Windows 8.1+)
+            ctypes.windll.shcore.SetProcessDpiAwareness(1)
+        except Exception:
+            try:
+                ctypes.windll.user32.SetProcessDPIAware()
+            except Exception:
+                pass
+
+
+def _crear_rect_redondeado(canvas, x1, y1, x2, y2, radio=12, **kwargs):
+    """Dibuja un rectángulo con esquinas redondeadas suaves en un Canvas."""
+    r = min(radio, (x2 - x1) // 2, (y2 - y1) // 2)
+    puntos = [
+        x1 + r, y1,
+        x2 - r, y1,
+        x2, y1,
+        x2, y1 + r,
+        x2, y2 - r,
+        x2, y2,
+        x2 - r, y2,
+        x1 + r, y2,
+        x1, y2,
+        x1, y2 - r,
+        x1, y1 + r,
+        x1, y1,
+    ]
+    return canvas.create_polygon(puntos, smooth=True, splinesteps=18, **kwargs)
+
+
+def _dibujar_pez(canvas, cx, cy, color="#38BDF8"):
+    """Dibuja un icono vectorial nítido de pez (evita emojis borrosos en Tk)."""
+    # Cuerpo ovalado
+    canvas.create_oval(cx - 7, cy - 4, cx + 4, cy + 4, fill=color, outline="")
+    # Cola triangular
+    canvas.create_polygon(cx + 3, cy, cx + 9, cy - 4, cx + 9, cy + 4, fill=color, outline="")
+    # Ojo
+    canvas.create_oval(cx - 5, cy - 2, cx - 3, cy, fill=COLOR_OCEAN, outline="")
+
+
 def _texto_requisito_accion(juego, estado, accion):
     """Devuelve (etiqueta_corta, detalle, hay_estorbo) para botones de acción."""
     jugador = juego.jugador_actual(estado)
@@ -113,11 +163,11 @@ def _texto_requisito_accion(juego, estado, accion):
         else:
             req = f"d6 ≥ {umbral} ({7 - umbral}/6)"
         verbo = "Anzuelo + Carnada" if con_carnada else "Anzuelo"
-        est = " · ⚠ Estorbo" if hay_estorbo else ""
+        est = " · [Estorbo]" if hay_estorbo else ""
         return f"{NOMBRE_ZONA[zona]} · {verbo}", f"{req}{est}", hay_estorbo
 
     # RED
-    est = " · ⚠ Estorbo (-1 pez)" if hay_estorbo else ""
+    est = " · [Estorbo: -1 pez]" if hay_estorbo else ""
     return f"{NOMBRE_ZONA[zona]} · Red (única)", f"d4 − 2 peces{est}", hay_estorbo
 
 
@@ -249,17 +299,17 @@ class PescaGUI:
 
         tk.Button(
             controles,
-            text="🎲",
+            text="Azar",
             command=self._semilla_aleatoria_y_reiniciar,
             bg=COLOR_PANEL_ALT,
             fg=COLOR_TEXT,
             activebackground=COLOR_BORDER,
             activeforeground=COLOR_TEXT,
             relief="flat",
-            padx=6,
-            pady=2,
+            padx=8,
+            pady=4,
             cursor="hand2",
-            font=("Segoe UI", 10),
+            font=("Segoe UI", 9),
         ).pack(side="left", padx=(0, 10))
 
         tk.Button(
@@ -691,12 +741,20 @@ class PescaGUI:
             grosor = 3 if (seleccionada or z in alcanzables) else 1
             relleno = "#1D3557" if z in alcanzables else COLOR_PANEL
 
-            c.create_rectangle(x1, y1, x2, y2, fill=relleno, outline=borde, width=grosor)
+            # Sombra sutil + tarjeta redondeada
+            _crear_rect_redondeado(
+                c, x1 + 3, y1 + 4, x2 + 3, y2 + 4, radio=14,
+                fill="#07172E", outline="",
+            )
+            _crear_rect_redondeado(
+                c, x1, y1, x2, y2, radio=14,
+                fill=relleno, outline=borde, width=grosor,
+            )
 
             # Título de zona
-            titulo = NOMBRE_ZONA[z] + (" ⚡" if es_zona_tormenta else "")
+            titulo = NOMBRE_ZONA[z] + (" [Tormenta]" if es_zona_tormenta else "")
             c.create_text(
-                cx, y1 + 15,
+                cx, y1 + 16,
                 text=titulo,
                 fill=COLOR_TORMENTA if es_zona_tormenta else COLOR_TEXT,
                 font=("Segoe UI", 9, "bold"),
@@ -708,35 +766,40 @@ class PescaGUI:
             else:
                 req = "d6=6" if ANZUELO_BASE[z] == 6 else f"d6≥{ANZUELO_BASE[z]}"
                 sub = f"{PUNTOS_POR_PEZ[z]} pt/pez · {req}"
-            c.create_text(cx, y1 + 32, text=sub, fill=COLOR_MUTED, font=("Segoe UI", 8))
+            c.create_text(cx, y1 + 33, text=sub, fill=COLOR_MUTED, font=("Segoe UI", 8))
 
-            # Peces restantes
+            # Peces restantes (iconos vectoriales nítidos)
             if z != PUERTO:
                 n_peces = self.estado.peces[z]
-                peces_txt = "🐟 " * n_peces if n_peces > 0 else "Sin peces"
-                c.create_text(
-                    cx, y1 + 52,
-                    text=peces_txt.strip(),
-                    fill="#38BDF8" if n_peces > 0 else "#64748B",
-                    font=("Segoe UI", 9, "bold"),
-                )
+                if n_peces > 0:
+                    espaciado = 22
+                    inicio_x = cx - ((n_peces - 1) * espaciado) // 2
+                    for k in range(n_peces):
+                        _dibujar_pez(c, inicio_x + k * espaciado, y1 + 54, "#38BDF8")
+                else:
+                    c.create_text(
+                        cx, y1 + 54,
+                        text="Sin peces",
+                        fill="#64748B",
+                        font=("Segoe UI", 8, "italic"),
+                    )
 
-            # Badges de lanchas presentes
+            # Badges redondeados de lanchas presentes
             tiene_per = self.estado.posicion[PERSONA] == z
             tiene_pnj = self.estado.posicion[PNJ] == z
-            by = y2 - 14
+            by = y2 - 15
             if tiene_per and tiene_pnj:
                 self._dibujar_badge(c, cx - 28, by, "TÚ", COLOR_PERSONA, "#052E16")
                 self._dibujar_badge(c, cx + 28, by, "PNJ", COLOR_PNJ, "#431407")
             elif tiene_per:
-                self._dibujar_badge(c, cx, by, "⛵ TÚ", COLOR_PERSONA, "#052E16")
+                self._dibujar_badge(c, cx, by, "TÚ", COLOR_PERSONA, "#052E16")
             elif tiene_pnj:
-                self._dibujar_badge(c, cx, by, "🤖 PNJ", COLOR_PNJ, "#431407")
+                self._dibujar_badge(c, cx, by, "PNJ", COLOR_PNJ, "#431407")
 
     @staticmethod
     def _dibujar_badge(canvas, cx, cy, texto, bg, fg):
         w = 24 if len(texto) <= 3 else 30
-        canvas.create_rectangle(cx - w, cy - 9, cx + w, cy + 9, fill=bg, outline="")
+        _crear_rect_redondeado(canvas, cx - w, cy - 9, cx + w, cy + 9, radio=7, fill=bg, outline="")
         canvas.create_text(cx, cy, text=texto, fill=fg, font=("Segoe UI", 8, "bold"))
 
     def _al_clic_mapa(self, event):
@@ -963,7 +1026,7 @@ class PescaGUI:
                 detalle = f"Red d4 = {res.valor_dado}{est} -> Sin captura (red gastada)."
 
         if res.dado_tormenta is not None:
-            caja += f"\n⚡{res.dado_tormenta}"
+            caja += f"\nT:{res.dado_tormenta}"
             if res.hubo_tormenta:
                 detalle += f"\n¡TORMENTA (d4=1)! Pierde {res.puntos_perdidos_tormenta} pt y vuelve al Puerto."
             else:
@@ -1043,6 +1106,7 @@ class PescaGUI:
 
 def lanzar_gui(modo="base", semilla=None):
     """Abre la ventana principal de la interfaz gráfica."""
+    _activar_hidpi_windows()
     root = tk.Tk()
     PescaGUI(root, modo_inicial=modo, semilla_inicial=semilla)
     root.mainloop()
