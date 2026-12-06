@@ -26,6 +26,7 @@ La lógica del juego, la IA y la interfaz/experimentos están estrictamente sepa
 | `experimentos_b.py` | Experimentos 1 y 2 (valor del estado inicial, primeras acciones y 10 000 partidas minimax vs minimax). | Persona B |
 | `prueba_ia.py` | Pruebas unitarias del minimax, memoización y agentes. | Persona B |
 | `interfaz.py` | Interfaz por consola: mapa ASCII, validación de entradas, lanzamiento de dados detallado y análisis del PNJ. | Persona C |
+| `gui.py` | Interfaz gráfica (Tkinter): mapa interactivo del Pacífico, botones de acciones legales, dado visual, análisis del PNJ e historial. | Persona C |
 | `experimentos_c.py` | Corredor de partidas con estadísticas, Experimento 3 (3 PNJ vs 2 personas simuladas) y Experimento 4 (comparación de Variantes A y B frente al juego base). | Persona C |
 | `main.py` | Script unificado de ejecución (menú interactivo y comandos CLI). | Persona C |
 | `prueba_interfaz_y_experimentos.py` | Pruebas de la interfaz por consola, coherencia de dados y experimentos 3 y 4. | Persona C |
@@ -48,13 +49,18 @@ python main.py
 
 Permite jugar por consola o ejecutar cualquiera de los experimentos (1 a 4) desde un menú numérico.
 
-### 2. Jugar una partida por consola
+### 2. Jugar una partida (GUI o consola)
 
 ```bash
-# Elegir modo de juego y semilla de forma interactiva:
+# Interfaz gráfica (Tkinter, recomendada):
+python main.py gui
+python main.py gui --juego base --semilla 42
+python gui.py --juego B --semilla 42
+
+# Consola (elegir modo de juego y semilla de forma interactiva):
 python main.py jugar
 
-# Especificar modo de juego (base, A o B) y semilla fija para repetir una partida:
+# Consola con modo de juego (base, A o B) y semilla fija:
 python main.py jugar --juego base --semilla 42
 python main.py jugar --juego A --semilla 42
 python main.py jugar --juego B --semilla 42

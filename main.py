@@ -6,8 +6,9 @@ desde la línea de comandos o mediante menú interactivo.
 
 Ejemplos de uso:
     python main.py                                       # Menú interactivo
-    python main.py jugar                                 # Jugar (elige modo y semilla)
-    python main.py jugar --juego base --semilla 42       # Jugar con parámetros fijos
+    python main.py gui [--juego base|A|B] [--semilla 42] # Jugar con interfaz gráfica (GUI)
+    python main.py jugar                                 # Jugar por consola (elige modo y semilla)
+    python main.py jugar --juego base --semilla 42       # Jugar por consola con parámetros fijos
     python main.py exp12 --juego todos --n 10000         # Experimentos 1 y 2 (Persona B)
     python main.py exp3  --juego todos --n 1000          # Experimento 3 (Persona C)
     python main.py exp4  --n 2000                        # Experimento 4 (Persona C)
@@ -19,6 +20,7 @@ import sys
 
 from reglas import crear_juego
 from interfaz import jugar_consola, pedir_opcion_entera
+from gui import lanzar_gui
 from experimentos_b import experimento1, experimento2
 from experimentos_c import experimento3, experimento4
 
@@ -44,27 +46,30 @@ def _menu_interactivo():
         print("\n" + "=" * 60)
         print("  PESCA EN EL PACÍFICO - MINIMAX CON DECISIONES ALEATORIAS")
         print("=" * 60)
-        print("  1. Jugar una partida contra el PNJ (consola)")
-        print("  2. Ejecutar Experimentos 1 y 2 (valor inicial + 10 000 partidas)")
-        print("  3. Ejecutar Experimento 3 (3 PNJ vs 2 personas simuladas)")
-        print("  4. Ejecutar Experimento 4 (comparación Variantes A y B vs Base)")
-        print("  5. Ejecutar todos los experimentos (1 a 4)")
+        print("  1. Jugar una partida contra el PNJ (interfaz gráfica / GUI)")
+        print("  2. Jugar una partida contra el PNJ (consola)")
+        print("  3. Ejecutar Experimentos 1 y 2 (valor inicial + 10 000 partidas)")
+        print("  4. Ejecutar Experimento 3 (3 PNJ vs 2 personas simuladas)")
+        print("  5. Ejecutar Experimento 4 (comparación Variantes A y B vs Base)")
+        print("  6. Ejecutar todos los experimentos (1 a 4)")
         print("  0. Salir")
-        opcion = pedir_opcion_entera("Seleccione una opción (0-5): ", 0, 5)
+        opcion = pedir_opcion_entera("Seleccione una opción (0-6): ", 0, 6)
 
         if opcion == 0:
             print("Hasta pronto.")
             return
         if opcion == 1:
-            jugar_consola()
+            lanzar_gui()
         elif opcion == 2:
-            _correr_exp12(["base", "A", "B"], n=10000, semilla=1)
+            jugar_consola()
         elif opcion == 3:
+            _correr_exp12(["base", "A", "B"], n=10000, semilla=1)
+        elif opcion == 4:
             for clave in ("base", "A", "B"):
                 experimento3(crear_juego(clave), n=1000, semilla=1)
-        elif opcion == 4:
-            experimento4(n=2000, semilla=1)
         elif opcion == 5:
+            experimento4(n=2000, semilla=1)
+        elif opcion == 6:
             _correr_exp12(["base", "A", "B"], n=10000, semilla=1)
             for clave in ("base", "A", "B"):
                 experimento3(crear_juego(clave), n=1000, semilla=1)
@@ -77,6 +82,20 @@ def construir_parser():
         description="Pesca en el Pacífico: juego por consola y experimentos (Minimax con azar).",
     )
     sub = parser.add_subparsers(dest="comando")
+
+    p_gui = sub.add_parser("gui", help="Abrir la interfaz gráfica (Tkinter) para jugar contra el PNJ.")
+    p_gui.add_argument(
+        "--juego",
+        choices=["base", "A", "B", "a", "b"],
+        default="base",
+        help="Modo de juego inicial: base, A (carnada) o B (mal tiempo).",
+    )
+    p_gui.add_argument(
+        "--semilla",
+        type=int,
+        default=None,
+        help="Semilla entera para los dados (permite repetir partidas).",
+    )
 
     p_jugar = sub.add_parser("jugar", help="Jugar una partida por consola contra el PNJ.")
     p_jugar.add_argument(
@@ -122,6 +141,8 @@ def main(argv=None):
     try:
         if args.comando is None:
             _menu_interactivo()
+        elif args.comando == "gui":
+            lanzar_gui(modo=args.juego, semilla=args.semilla)
         elif args.comando == "jugar":
             juego = crear_juego(args.juego) if args.juego is not None else None
             jugar_consola(juego=juego, semilla=args.semilla)
