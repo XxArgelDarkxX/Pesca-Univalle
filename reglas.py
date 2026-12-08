@@ -1,5 +1,5 @@
 """
-reglas.py  -  Motor de reglas de "Pesca en el Pacífico"  (Persona A)
+reglas.py  -  Motor de reglas de "Pesca en el Pacífico"
 
 Contiene SOLO la lógica del juego. No sabe nada de minimax ni de la consola.
 

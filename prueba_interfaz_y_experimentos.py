@@ -1,8 +1,8 @@
 """
-prueba_interfaz_y_experimentos.py  -  Pruebas de Persona C (interfaz y experimentos).
+prueba_interfaz_y_experimentos.py  -  Pruebas de interfaz y experimentos.
 
 Ejecutar:  python prueba_interfaz_y_experimentos.py
-Si todo está bien imprime "TODAS LAS PRUEBAS DE PERSONA C PASARON".
+Si todo está bien imprime "TODAS LAS PRUEBAS PASARON".
 """
 
 from collections import Counter
@@ -106,4 +106,4 @@ if __name__ == "__main__":
     prueba_validacion_entrada()
     prueba_partida_consola_completa_y_reproducible()
     prueba_corredor_y_experimentos()
-    print("\nTODAS LAS PRUEBAS DE PERSONA C PASARON")
+    print("\nTODAS LAS PRUEBAS PASARON")

@@ -1,10 +1,10 @@
 """
-interfaz.py  -  Interfaz de consola para "Pesca en el Pacífico"  (Persona C)
+interfaz.py  -  Interfaz de consola para "Pesca en el Pacífico"
 
 Contiene SOLO la interfaz de usuario por consola y la ejecución interactiva
 de partidas (persona vs PNJ minimax). Reutiliza:
-    - reglas.py      (Persona A): motor de reglas y estados
-    - ia/minimax.py  (Persona B): algoritmo expectiminimax y análisis del PNJ
+    - reglas.py: motor de reglas y estados
+    - ia/minimax.py: algoritmo expectiminimax y análisis del PNJ
 
 No modifica ni duplica la lógica del minimax.
 """
@@ -141,7 +141,7 @@ def resolver_turno_con_dado(juego, estado, accion, rng):
             )
             res.estado_siguiente = siguiente
 
-    # Garantizar coherencia total con el motor de reglas (Persona A).
+    # Garantizar coherencia total con el motor de reglas.
     estados_legales = {est for _, est in juego.resultados(estado, accion)}
     if res.estado_siguiente not in estados_legales:
         raise RuntimeError(

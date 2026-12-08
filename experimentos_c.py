@@ -1,11 +1,11 @@
 """
-experimentos_c.py  -  Corredor de partidas y Experimentos 3 y 4  (Persona C)
+experimentos_c.py  -  Corredor de partidas y Experimentos 3 y 4
 
 Reutiliza:
-    - reglas.py        (Persona A)
-    - ia/minimax.py    (Persona B)
-    - ia/agentes.py    (Persona B)
-    - ia/simulacion.py (Persona B)
+    - reglas.py
+    - ia/minimax.py
+    - ia/agentes.py
+    - ia/simulacion.py
 
 Uso directo:
     python experimentos_c.py --exp 3 --juego todos --n 1000 --semilla 1
@@ -467,7 +467,7 @@ def _resolver_juegos(opcion):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(
-        description="Experimentos 3 y 4 de Pesca en el Pacífico (Persona C)."
+        description="Experimentos 3 y 4 de Pesca en el Pacífico."
     )
     ap.add_argument(
         "--exp",

@@ -16,20 +16,20 @@ Implementación completa en Python estándar (sin dependencias externas) del jue
 
 La lógica del juego, la IA y la interfaz/experimentos están estrictamente separadas:
 
-| Archivo | Responsabilidad | Autoría |
-| :--- | :--- | :--- |
-| `reglas.py` | Motor de reglas (`JuegoBase`, `JuegoCarnada`, `JuegoMalTiempo`), estados inmutables, acciones legales y transiciones exactas con `Fraction`. | Persona A |
-| `prueba_reglas.py` | Pruebas unitarias del motor de reglas y del ejemplo 4.1 del enunciado. | Persona A |
-| `ia/minimax.py` | Algoritmo expectiminimax genérico (`Minimax`), memoización, contadores de nodos, tiempo y criterio de desempate. | Persona B |
-| `ia/agentes.py` | Agentes `AgenteMinimax`, `AgenteVoraz` y `AgenteAzar`. | Persona B |
-| `ia/simulacion.py` | Simulación de partidas con probabilidades exactas y semilla configurable. | Persona B |
-| `experimentos_b.py` | Experimentos 1 y 2 (valor del estado inicial, primeras acciones y 10 000 partidas minimax vs minimax). | Persona B |
-| `prueba_ia.py` | Pruebas unitarias del minimax, memoización y agentes. | Persona B |
-| `interfaz.py` | Interfaz por consola: mapa ASCII, validación de entradas, lanzamiento de dados detallado y análisis del PNJ. | Persona C |
-| `gui.py` | Interfaz gráfica (Tkinter): mapa interactivo del Pacífico, botones de acciones legales, dado visual, análisis del PNJ e historial. | Persona C |
-| `experimentos_c.py` | Corredor de partidas con estadísticas, Experimento 3 (3 PNJ vs 2 personas simuladas) y Experimento 4 (comparación de Variantes A y B frente al juego base). | Persona C |
-| `main.py` | Script unificado de ejecución (menú interactivo y comandos CLI). | Persona C |
-| `prueba_interfaz_y_experimentos.py` | Pruebas de la interfaz por consola, coherencia de dados y experimentos 3 y 4. | Persona C |
+| Archivo | Responsabilidad |
+| :--- | :--- |
+| `reglas.py` | Motor de reglas (`JuegoBase`, `JuegoCarnada`, `JuegoMalTiempo`), estados inmutables, acciones legales y transiciones exactas con `Fraction`. |
+| `prueba_reglas.py` | Pruebas unitarias del motor de reglas y del ejemplo 4.1 del enunciado. |
+| `ia/minimax.py` | Algoritmo expectiminimax genérico (`Minimax`), memoización, contadores de nodos, tiempo y criterio de desempate. |
+| `ia/agentes.py` | Agentes `AgenteMinimax`, `AgenteVoraz` y `AgenteAzar`. |
+| `ia/simulacion.py` | Simulación de partidas con probabilidades exactas y semilla configurable. |
+| `experimentos_b.py` | Experimentos 1 y 2 (valor del estado inicial, primeras acciones y 10 000 partidas minimax vs minimax). |
+| `prueba_ia.py` | Pruebas unitarias del minimax, memoización y agentes. |
+| `interfaz.py` | Interfaz por consola: mapa ASCII, validación de entradas, lanzamiento de dados detallado y análisis del PNJ. |
+| `gui.py` | Interfaz gráfica (Tkinter): mapa interactivo del Pacífico, botones de acciones legales, dado visual, análisis del PNJ e historial. |
+| `experimentos_c.py` | Corredor de partidas con estadísticas, Experimento 3 (3 PNJ vs 2 personas simuladas) y Experimento 4 (comparación de Variantes A y B frente al juego base). |
+| `main.py` | Script unificado de ejecución (menú interactivo y comandos CLI). |
+| `prueba_interfaz_y_experimentos.py` | Pruebas de la interfaz por consola, coherencia de dados y experimentos 3 y 4. |
 
 ---
 

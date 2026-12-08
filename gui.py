@@ -1,11 +1,11 @@
 """
-gui.py  -  Interfaz gráfica (Tkinter) para "Pesca en el Pacífico"  (Persona C)
+gui.py  -  Interfaz gráfica (Tkinter) para "Pesca en el Pacífico"
 
 Interfaz cómoda y visual sin dependencias externas (solo biblioteca estándar).
 Reutiliza sin duplicar lógica:
-    - reglas.py        (Persona A): motor de reglas y estados
-    - ia/minimax.py    (Persona B): expectiminimax y análisis del PNJ
-    - interfaz.py      (Persona C): resolver_turno_con_dado()
+    - reglas.py: motor de reglas y estados
+    - ia/minimax.py: expectiminimax y análisis del PNJ
+    - interfaz.py: resolver_turno_con_dado()
 
 Ejecutar directamente:
     python gui.py

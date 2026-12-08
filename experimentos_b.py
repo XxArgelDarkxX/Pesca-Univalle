@@ -1,4 +1,4 @@
-"""Experimentos 1 y 2 (Persona B).
+"""Experimentos 1 y 2.
 Uso:  python experimentos_b.py --juego base|A|B [--n 10000] [--semilla 1]
 """
 import argparse, math

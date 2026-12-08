@@ -1,5 +1,5 @@
 """
-main.py  -  Script principal de ejecución de "Pesca en el Pacífico"  (Persona C)
+main.py  -  Script principal de ejecución de "Pesca en el Pacífico"
 
 Permite jugar por consola o ejecutar cualquiera de los experimentos (1 a 4)
 desde la línea de comandos o mediante menú interactivo.
@@ -9,9 +9,9 @@ Ejemplos de uso:
     python main.py gui [--juego base|A|B] [--semilla 42] # Jugar con interfaz gráfica (GUI)
     python main.py jugar                                 # Jugar por consola (elige modo y semilla)
     python main.py jugar --juego base --semilla 42       # Jugar por consola con parámetros fijos
-    python main.py exp12 --juego todos --n 10000         # Experimentos 1 y 2 (Persona B)
-    python main.py exp3  --juego todos --n 1000          # Experimento 3 (Persona C)
-    python main.py exp4  --n 2000                        # Experimento 4 (Persona C)
+    python main.py exp12 --juego todos --n 10000         # Experimentos 1 y 2
+    python main.py exp3  --juego todos --n 1000          # Experimento 3
+    python main.py exp4  --n 2000                        # Experimento 4
     python main.py todos --semilla 1                     # Todos los experimentos (1 a 4)
 """
 
@@ -111,7 +111,7 @@ def construir_parser():
         help="Semilla entera para los dados (permite repetir partidas).",
     )
 
-    p_exp12 = sub.add_parser("exp12", help="Ejecutar Experimentos 1 y 2 (Persona B).")
+    p_exp12 = sub.add_parser("exp12", help="Ejecutar Experimentos 1 y 2.")
     p_exp12.add_argument("--juego", default="todos", help="base, A, B o todos (default: todos).")
     p_exp12.add_argument("--n", type=int, default=10000, help="Partidas minimax vs minimax (default: 10000).")
     p_exp12.add_argument("--semilla", type=int, default=1, help="Semilla aleatoria (default: 1).")
